@@ -2108,10 +2108,10 @@
   } else {
     init();
   }
-
-})();
 /* Полностью отключаем стартовый экран */
 #loader,
 #initial-loader {
   display: none !important;
 }
+})();
+
