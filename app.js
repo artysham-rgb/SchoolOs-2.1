@@ -249,7 +249,7 @@
     $('#app')?.classList.remove('hidden');
 
     // Никакого загрузочного экрана и искусственной задержки.
-    $('#loader')?.classList.add('hidden');
+    $('#app-loader')?.classList.add('hidden');
   }
 
   function renderProfile() {
