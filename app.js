@@ -13,13 +13,8 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
   const DAYS = [
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница',
-    'Суббота',
-    'Воскресенье'
+    'Понедельник', 'Вторник', 'Среда', 'Четверг',
+    'Пятница', 'Суббота', 'Воскресенье'
   ];
 
   const MONTHS = [
@@ -35,23 +30,13 @@
       academicYear: '2026–2027',
       profileType: 'general'
     },
-
     grades: [],
     homework: [],
     customSubjects: [],
-
     schedule: {
-      1: [],
-      2: [],
-      3: [],
-      4: [],
-      5: [],
-      6: [],
-      7: []
+      1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: []
     },
-
     scheduleExceptions: {},
-
     settings: {
       theme: 'dark',
       animations: true,
@@ -60,7 +45,6 @@
   };
 
   let data = loadData();
-
   let currentPage = 'home';
   let selectedDate = dateKey(new Date());
   let calendarDate = new Date();
@@ -73,10 +57,15 @@
      ======================================================= */
 
   function uid() {
-    return (
-      Date.now().toString(36) +
-      Math.random().toString(36).slice(2, 9)
-    );
+    return Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 9);
+  }
+
+  function clone(value) {
+    if (typeof structuredClone === 'function') {
+      return structuredClone(value);
+    }
+    return JSON.parse(JSON.stringify(value));
   }
 
   function escapeHTML(value) {
@@ -93,7 +82,6 @@
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
-
     return `${year}-${month}-${day}`;
   }
 
@@ -110,9 +98,7 @@
   }
 
   function formatDate(value, options = {}) {
-    const date = parseDate(value);
-
-    return date.toLocaleDateString('ru-RU', {
+    return parseDate(value).toLocaleDateString('ru-RU', {
       day: 'numeric',
       month: 'long',
       ...options
@@ -128,17 +114,14 @@
     const month = date.getMonth();
 
     if (month >= 8 && month <= 10) return 1;
-    if (month >= 11 || month <= 1) return 2;
+    if (month === 11 || month <= 1) return 2;
     if (month >= 2 && month <= 3) return 3;
-
     return 4;
   }
 
   function average(values) {
     if (!values.length) return 0;
-
-    return values.reduce((sum, value) => sum + value, 0) /
-      values.length;
+    return values.reduce((sum, value) => sum + value, 0) / values.length;
   }
 
   function formatAverage(value) {
@@ -170,7 +153,6 @@
 
     setTimeout(() => {
       item.classList.add('removing');
-
       setTimeout(() => item.remove(), 300);
     }, 2800);
   }
@@ -185,7 +167,7 @@
   }
 
   function normalizeData(source) {
-    const result = structuredClone(DEFAULT_DATA);
+    const result = clone(DEFAULT_DATA);
 
     if (!source || typeof source !== 'object') return result;
 
@@ -194,14 +176,8 @@
       ...(source.profile || {})
     };
 
-    result.grades = Array.isArray(source.grades)
-      ? source.grades
-      : [];
-
-    result.homework = Array.isArray(source.homework)
-      ? source.homework
-      : [];
-
+    result.grades = Array.isArray(source.grades) ? source.grades : [];
+    result.homework = Array.isArray(source.homework) ? source.homework : [];
     result.customSubjects = Array.isArray(source.customSubjects)
       ? source.customSubjects
       : [];
@@ -238,9 +214,7 @@
   function loadData() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-
       if (!raw) return normalizeData(DEFAULT_DATA);
-
       return normalizeData(JSON.parse(raw));
     } catch (error) {
       console.error('Ошибка загрузки:', error);
@@ -253,20 +227,11 @@
     if (element) element.textContent = value;
   }
 
-  function setHTML(selector, value) {
-    const element = $(selector);
-    if (element) element.innerHTML = value;
-  }
-
   function getFormValue(form, names, fallback = '') {
     for (const name of names) {
       const field = form.elements.namedItem(name);
-
-      if (field && field.value !== undefined) {
-        return field.value;
-      }
+      if (field && field.value !== undefined) return field.value;
     }
-
     return fallback;
   }
 
@@ -275,25 +240,16 @@
      ======================================================= */
 
   function showRegistration() {
-    const registration = $('#registration-screen');
-    const app = $('#app');
-
-    if (registration) registration.classList.remove('hidden');
-    if (app) app.classList.add('hidden');
+    $('#registration-screen')?.classList.remove('hidden');
+    $('#app')?.classList.add('hidden');
   }
 
   function showApplication() {
-    const registration = $('#registration-screen');
-    const app = $('#app');
+    $('#registration-screen')?.classList.add('hidden');
+    $('#app')?.classList.remove('hidden');
 
-    if (registration) registration.classList.add('hidden');
-    if (app) app.classList.remove('hidden');
-
-    const loader = $('#loader');
-
-    if (loader) {
-      setTimeout(() => loader.classList.add('hidden'), 350);
-    }
+    // Никакого загрузочного экрана и искусственной задержки.
+    $('#loader')?.classList.add('hidden');
   }
 
   function renderProfile() {
@@ -301,41 +257,41 @@
 
     setText('#profile-name', profile.name || 'Ученик');
     setText('#profile-class', profile.className || 'Класс не указан');
-
     setText('#class-name', profile.className || '—');
     setText('#academic-year', profile.academicYear || '—');
 
-    const nameFields = [
+    [
       '#profile-name-input',
       '#settings-name',
       '#edit-profile-name'
-    ];
-
-    nameFields.forEach(selector => {
+    ].forEach(selector => {
       const field = $(selector);
       if (field) field.value = profile.name || '';
     });
 
-    const classFields = [
+    [
       '#profile-class-input',
       '#settings-class',
       '#edit-profile-class'
-    ];
-
-    classFields.forEach(selector => {
+    ].forEach(selector => {
       const field = $(selector);
       if (field) field.value = profile.className || '';
     });
 
     $$('.user-avatar, .topbar-avatar, .profile-avatar').forEach(el => {
-      const initial = (profile.name || 'У').trim().charAt(0).toUpperCase();
-      el.textContent = initial;
+      el.textContent = (profile.name || 'У').trim().charAt(0).toUpperCase();
     });
   }
 
   function saveProfile(form) {
-    const name = getFormValue(form, ['name', 'profileName', 'profile-name']).trim();
-    const className = getFormValue(form, ['className', 'class', 'profileClass']).trim();
+    const name = getFormValue(
+      form, ['name', 'profileName', 'profile-name']
+    ).trim();
+
+    const className = getFormValue(
+      form, ['className', 'class', 'profileClass']
+    ).trim();
+
     const academicYear = getFormValue(
       form,
       ['academicYear', 'academic-year'],
@@ -352,12 +308,12 @@
     data.profile.academicYear = academicYear;
 
     const profileType = getFormValue(form, ['profileType', 'profile-type']);
-
     if (profileType) data.profile.profileType = profileType;
 
     saveData();
     renderProfile();
     showApplication();
+    renderAll();
     toast('Профиль сохранён');
   }
 
@@ -397,7 +353,6 @@
 
   function ensureSubject(subject) {
     const name = String(subject || '').trim();
-
     if (!name) return false;
 
     const exists = getAllSubjects().some(
@@ -427,18 +382,14 @@
       `).join('')}
     `;
 
-    if (subjects.includes(current)) {
-      select.value = current;
-    }
+    if (subjects.includes(current)) select.value = current;
   }
 
   function refreshSubjectSelectors() {
     $$(
       '#grade-subject, #homework-subject, #subject-filter, ' +
       '#grades-filter-subject, [data-subject-select]'
-    ).forEach(select => {
-      fillSubjectSelect(select);
-    });
+    ).forEach(select => fillSubjectSelect(select));
   }
 
   function renderSubjects() {
@@ -465,7 +416,6 @@
     container.innerHTML = subjects.map((subject, index) => {
       const grades = data.grades.filter(item => item.subject === subject);
       const values = grades.map(getGradeValue);
-      const avg = average(values);
 
       return `
         <article class="subject-card"
@@ -473,11 +423,9 @@
           style="animation-delay:${Math.min(index * 45, 300)}ms">
 
           <h3>${escapeHTML(subject)}</h3>
-
           <div class="subject-average">
-            ${values.length ? formatAverage(avg) : '—'}
+            ${values.length ? formatAverage(average(values)) : '—'}
           </div>
-
           <div class="subject-average-label">Средний балл</div>
 
           <div class="subject-card-footer">
@@ -560,14 +508,11 @@
 
   function renderGradeOverview() {
     const values = data.grades.map(getGradeValue);
-    const avg = average(values);
 
-    setText('#grades-average', formatAverage(avg));
+    setText('#grades-average', formatAverage(average(values)));
     setText('#grades-count', String(values.length));
     setText('#total-grades', String(values.length));
-
-    const best = values.length ? Math.max(...values) : '—';
-    setText('#best-grade', String(best));
+    setText('#best-grade', String(values.length ? Math.max(...values) : '—'));
   }
 
   function openGradeModal(grade = null) {
@@ -580,7 +525,6 @@
     }
 
     form.reset();
-
     fillSubjectSelect($('#grade-subject'), grade?.subject || activeSubject || '');
 
     const idField = form.elements.namedItem('id');
@@ -599,7 +543,6 @@
     if (comment) comment.value = grade?.comment || '';
 
     setText('#grade-modal-title', grade ? 'Изменить оценку' : 'Новая оценка');
-
     openModal(modal);
   }
 
@@ -611,20 +554,11 @@
     const type = getFormValue(form, ['type', 'grade-type'], 'Обычная оценка');
     const comment = getFormValue(form, ['comment', 'grade-comment']).trim();
 
-    if (!subject) {
-      toast('Выбери предмет', 'error');
-      return;
-    }
-
+    if (!subject) return toast('Выбери предмет', 'error');
     if (![2, 3, 4, 5].includes(value)) {
-      toast('Оценка должна быть от 2 до 5', 'error');
-      return;
+      return toast('Оценка должна быть от 2 до 5', 'error');
     }
-
-    if (!date) {
-      toast('Укажи дату', 'error');
-      return;
-    }
+    if (!date) return toast('Укажи дату', 'error');
 
     ensureSubject(subject);
 
@@ -639,11 +573,8 @@
 
     const index = data.grades.findIndex(item => item.id === grade.id);
 
-    if (index >= 0) {
-      data.grades[index] = grade;
-    } else {
-      data.grades.push(grade);
-    }
+    if (index >= 0) data.grades[index] = grade;
+    else data.grades.push(grade);
 
     saveData();
     closeModal();
@@ -656,7 +587,6 @@
     if (!confirm('Удалить эту оценку?')) return;
 
     data.grades = data.grades.filter(item => item.id !== id);
-
     saveData();
     renderAll();
     toast('Оценка удалена');
@@ -668,20 +598,15 @@
 
     const name = input.value.trim();
 
-    if (!name) {
-      toast('Введи название предмета', 'error');
-      return;
-    }
+    if (!name) return toast('Введи название предмета', 'error');
 
     if (getAllSubjects().some(
       subject => subject.toLowerCase() === name.toLowerCase()
     )) {
-      toast('Такой предмет уже существует', 'error');
-      return;
+      return toast('Такой предмет уже существует', 'error');
     }
 
     data.customSubjects.push(name);
-
     saveData();
     refreshSubjectSelectors();
 
@@ -689,7 +614,6 @@
     if (select) select.value = name;
 
     input.value = '';
-
     renderSubjects();
     toast('Предмет добавлен');
   }
@@ -701,12 +625,8 @@
   function openSubject(subject) {
     activeSubject = subject;
 
-    const section = $('#subject-section');
-
-    if (section) {
-      const title = $('#subject-title');
-      if (title) title.textContent = subject;
-    }
+    const title = $('#subject-title');
+    if (title) title.textContent = subject;
 
     const grades = data.grades.filter(item => item.subject === subject);
     const values = grades.map(getGradeValue);
@@ -719,11 +639,11 @@
     if (gradeContainer) {
       gradeContainer.innerHTML = grades.length
         ? [...grades]
-          .sort((a, b) => b.date.localeCompare(a.date))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
           .map(grade => `
             <div class="grade-row">
               <div class="grade-value grade-${grade.value}">
-                ${grade.value}
+                ${escapeHTML(grade.value)}
               </div>
               <div class="grade-description">
                 <strong>${escapeHTML(grade.type || 'Оценка')}</strong>
@@ -744,6 +664,7 @@
         : '<p>Домашних заданий пока нет.</p>';
     }
 
+    // Не вызываем navigate('subject') отсюда: это создавало рекурсию.
     navigate('subject');
   }
 
@@ -804,7 +725,9 @@
       items = items.filter(item => item.completed);
     }
 
-    items.sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+    items.sort((a, b) =>
+      (a.dueDate || '').localeCompare(b.dueDate || '')
+    );
 
     const container =
       $('#homework-list') ||
@@ -842,11 +765,7 @@
     }
 
     form.reset();
-
-    fillSubjectSelect(
-      $('#homework-subject'),
-      item?.subject || activeSubject || ''
-    );
+    fillSubjectSelect($('#homework-subject'), item?.subject || activeSubject || '');
 
     const id = form.elements.namedItem('id');
     if (id) id.value = item?.id || '';
@@ -875,16 +794,16 @@
     const subject = getFormValue(form, ['subject', 'homework-subject']).trim();
     const dueDate = getFormValue(form, ['dueDate', 'date', 'homework-date']);
     const description = getFormValue(
-      form,
-      ['description', 'homework-description']
+      form, ['description', 'homework-description']
     ).trim();
 
     if (!title || !subject) {
-      toast('Заполни название и предмет', 'error');
-      return;
+      return toast('Заполни название и предмет', 'error');
     }
 
     ensureSubject(subject);
+
+    const index = data.homework.findIndex(task => task.id === id);
 
     const item = {
       id: id || uid(),
@@ -892,17 +811,11 @@
       subject,
       dueDate,
       description,
-      completed: false
+      completed: index >= 0 ? data.homework[index].completed : false
     };
 
-    const index = data.homework.findIndex(task => task.id === item.id);
-
-    if (index >= 0) {
-      item.completed = data.homework[index].completed;
-      data.homework[index] = item;
-    } else {
-      data.homework.push(item);
-    }
+    if (index >= 0) data.homework[index] = item;
+    else data.homework.push(item);
 
     saveData();
     closeModal();
@@ -928,7 +841,6 @@
     if (!confirm('Удалить задание?')) return;
 
     data.homework = data.homework.filter(item => item.id !== id);
-
     saveData();
     renderAll();
     toast('Задание удалено');
@@ -946,7 +858,6 @@
     }
 
     const day = date.getDay() === 0 ? 7 : date.getDay();
-
     return data.schedule[day] || [];
   }
 
@@ -954,10 +865,7 @@
     const date = parseDate(selectedDate);
     const lessons = getScheduleForDate(date);
 
-    const container =
-      $('#lesson-list') ||
-      $('#lessons-list');
-
+    const container = $('#lesson-list') || $('#lessons-list');
     const dateLabel = $('#schedule-date');
 
     if (dateLabel) {
@@ -982,6 +890,7 @@
           </button>
         </div>
       `;
+      setText('#lesson-count', '0 уроков');
       return;
     }
 
@@ -1012,28 +921,39 @@
 
     monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
 
-    const days = [];
+    const labels = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 
-    for (let i = 0; i < 7; i++) {
+    container.innerHTML = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(monday);
-      date.setDate(monday.getDate() + i);
+      date.setDate(monday.getDate() + index);
 
       const key = dateKey(date);
 
-      days.push(`
+      return `
         <button class="day-tab ${selectedDate === key ? 'active' : ''}"
           data-date="${key}">
-
-          <span>${['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'][i]}</span>
+          <span>${labels[index]}</span>
           <strong>${date.getDate()}</strong>
         </button>
-      `);
-    }
-
-    container.innerHTML = days.join('');
+      `;
+    }).join('');
   }
 
-  function openScheduleEditor() {
+  function scheduleEditorRow(value = '', index = 0) {
+    return `
+      <div class="schedule-editor-row">
+        <div class="lesson-number">${index + 1}</div>
+        <input type="text"
+          class="schedule-lesson-input"
+          placeholder="Название предмета"
+          value="${escapeHTML(value)}">
+        <button type="button"
+          data-action="remove-schedule-lesson">×</button>
+      </div>
+    `;
+  }
+
+  function openScheduleEditor(dayOverride = null) {
     const modal = $('#schedule-modal') || $('#general-modal');
     const container = $('#schedule-settings-content');
 
@@ -1042,15 +962,18 @@
       return;
     }
 
-    const day = parseDate(selectedDate).getDay() || 7;
-    const lessons = getScheduleForDate(parseDate(selectedDate));
+    const day = dayOverride ||
+      (parseDate(selectedDate).getDay() || 7);
+
+    const lessons = data.schedule[day] || [];
 
     container.innerHTML = `
       <div class="form-field">
         <span>День недели</span>
         <select id="schedule-editor-day">
           ${DAYS.map((name, index) => `
-            <option value="${index + 1}" ${day === index + 1 ? 'selected' : ''}>
+            <option value="${index + 1}"
+              ${day === index + 1 ? 'selected' : ''}>
               ${name}
             </option>
           `).join('')}
@@ -1058,7 +981,9 @@
       </div>
 
       <div id="schedule-editor-list">
-        ${lessons.map((lesson, index) => scheduleEditorRow(lesson, index)).join('')}
+        ${lessons.map((lesson, index) =>
+          scheduleEditorRow(lesson, index)
+        ).join('')}
       </div>
 
       <button class="secondary-button full-width"
@@ -1079,19 +1004,6 @@
     openModal(modal);
   }
 
-  function scheduleEditorRow(value = '', index = 0) {
-    return `
-      <div class="schedule-editor-row">
-        <div class="lesson-number">${index + 1}</div>
-        <input type="text"
-          class="schedule-lesson-input"
-          placeholder="Название предмета"
-          value="${escapeHTML(value)}">
-        <button type="button" data-action="remove-schedule-lesson">×</button>
-      </div>
-    `;
-  }
-
   function addScheduleLesson() {
     const container = $('#schedule-editor-list');
     if (!container) return;
@@ -1103,11 +1015,12 @@
       scheduleEditorRow('', index)
     );
 
-    $('.schedule-lesson-input:last-child', container)?.focus();
+    $$('.schedule-lesson-input', container).at(-1)?.focus();
   }
 
   function saveSchedule() {
     const day = Number($('#schedule-editor-day')?.value);
+
     const lessons = $$('.schedule-lesson-input')
       .map(input => input.value.trim())
       .filter(Boolean);
@@ -1118,10 +1031,10 @@
 
     saveData();
     closeModal();
-
     renderSchedule();
     renderWeekStrip();
     renderSubjects();
+    renderScheduleSettings();
 
     toast('Расписание сохранено');
   }
@@ -1150,8 +1063,7 @@
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(year, month, day);
-      const key = dateKey(date);
+      const key = dateKey(new Date(year, month, day));
 
       const isToday = key === dateKey(new Date());
       const isSelected = key === selectedCalendarDate;
@@ -1172,7 +1084,6 @@
     }
 
     container.innerHTML = html;
-
     renderCalendarEvents();
   }
 
@@ -1211,7 +1122,7 @@
 
       const gradeQuarter =
         month >= 8 && month <= 10 ? 1 :
-        month >= 11 || month <= 1 ? 2 :
+        month === 11 || month <= 1 ? 2 :
         month >= 2 && month <= 3 ? 3 : 4;
 
       return gradeQuarter === quarter;
@@ -1221,12 +1132,17 @@
   function renderStatistics() {
     const grades = getQuarterGrades();
     const values = grades.map(getGradeValue);
-    const avg = average(values);
 
-    setText('#statistics-average', formatAverage(avg));
+    setText('#statistics-average', formatAverage(average(values)));
     setText('#statistics-count', String(grades.length));
-    setText('#statistics-best', String(values.length ? Math.max(...values) : '—'));
-    setText('#statistics-worst', String(values.length ? Math.min(...values) : '—'));
+    setText(
+      '#statistics-best',
+      String(values.length ? Math.max(...values) : '—')
+    );
+    setText(
+      '#statistics-worst',
+      String(values.length ? Math.min(...values) : '—')
+    );
 
     const grouped = {};
 
@@ -1286,7 +1202,6 @@
 
     const best = subjectStats[0];
     const worst = subjectStats[subjectStats.length - 1];
-
     const recommendations = [];
 
     if (best.average >= 4.5) {
@@ -1336,7 +1251,7 @@
     canvas.width = width * ratio;
     canvas.height = height * ratio;
 
-    ctx.scale(ratio, ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
     const styles = getComputedStyle(document.documentElement);
@@ -1345,7 +1260,6 @@
     const accent = styles.getPropertyValue('--accent').trim() || '#a78bfa';
 
     const padding = { top: 15, right: 14, bottom: 28, left: 27 };
-
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
 
@@ -1369,13 +1283,17 @@
     }
 
     const sorted = [...grades]
-      .sort((a, b) => a.date.localeCompare(b.date))
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
       .slice(-12);
 
     if (!sorted.length) {
       ctx.fillStyle = muted;
       ctx.textAlign = 'center';
-      ctx.fillText('Добавь оценки для построения графика', width / 2, height / 2);
+      ctx.fillText(
+        'Добавь оценки для построения графика',
+        width / 2,
+        height / 2
+      );
       return;
     }
 
@@ -1391,7 +1309,6 @@
     });
 
     const gradient = ctx.createLinearGradient(0, padding.top, 0, height);
-
     gradient.addColorStop(0, 'rgba(167,139,250,.23)');
     gradient.addColorStop(1, 'rgba(167,139,250,0)');
 
@@ -1403,18 +1320,14 @@
     ctx.lineTo(points[points.length - 1].x, padding.top + chartHeight);
     ctx.lineTo(points[0].x, padding.top + chartHeight);
     ctx.closePath();
-
     ctx.fillStyle = gradient;
     ctx.fill();
 
     ctx.beginPath();
 
     points.forEach((point, index) => {
-      if (index === 0) {
-        ctx.moveTo(point.x, point.y);
-      } else {
-        ctx.lineTo(point.x, point.y);
-      }
+      if (index === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
     });
 
     ctx.strokeStyle = accent;
@@ -1440,8 +1353,10 @@
     ctx.fillStyle = muted;
 
     points.forEach((point, index) => {
-      if (index % Math.ceil(points.length / 5) === 0 ||
-          index === points.length - 1) {
+      if (
+        index % Math.ceil(points.length / 5) === 0 ||
+        index === points.length - 1
+      ) {
         const date = parseDate(point.grade.date);
 
         ctx.fillText(
@@ -1462,6 +1377,7 @@
     renderSchedule();
 
     const today = dateKey(new Date());
+
     const tasks = data.homework.filter(
       item => item.dueDate === today && !item.completed
     );
@@ -1474,15 +1390,17 @@
         : '<p>На сегодня нет незавершённых заданий.</p>';
     }
 
-    setText('#home-greeting', data.profile.name
-      ? `Привет, ${data.profile.name}!`
-      : 'Добро пожаловать!'
+    setText(
+      '#home-greeting',
+      data.profile.name
+        ? `Привет, ${data.profile.name}!`
+        : 'Добро пожаловать!'
     );
 
-    setText('#home-date', formatDate(today, {
-      weekday: 'long',
-      year: 'numeric'
-    }));
+    setText(
+      '#home-date',
+      formatDate(today, { weekday: 'long', year: 'numeric' })
+    );
   }
 
   /* =======================================================
@@ -1506,10 +1424,7 @@
     target.classList.add('active');
 
     $$('[data-page]').forEach(button => {
-      button.classList.toggle(
-        'active',
-        button.dataset.page === page
-      );
+      button.classList.toggle('active', button.dataset.page === page);
     });
 
     const labels = {
@@ -1534,9 +1449,6 @@
     if (page === 'home') renderHome();
     if (page === 'grades') renderGrades();
     if (page === 'statistics') renderStatistics();
-    if (page === 'subject') {
-      if (activeSubject) openSubject(activeSubject);
-    }
     if (page === 'homework') renderHomework();
     if (page === 'calendar') renderCalendar();
     if (page === 'schedule-settings') renderScheduleSettings();
@@ -1597,24 +1509,7 @@
   }
 
   function editScheduleDay(day) {
-    selectedDate = dateKey(new Date(
-      new Date().getFullYear(),
-      new Date().getMonth(),
-      new Date().getDate() + (day - getTodayDay())
-    ));
-
-    openScheduleEditor();
-
-    const selector = $('#schedule-editor-day');
-    if (selector) selector.value = String(day);
-
-    const container = $('#schedule-editor-list');
-
-    if (container) {
-      container.innerHTML = (data.schedule[day] || [])
-        .map((lesson, index) => scheduleEditorRow(lesson, index))
-        .join('');
-    }
+    openScheduleEditor(day);
   }
 
   /* =======================================================
@@ -1652,9 +1547,10 @@
     applyTheme();
     saveData();
 
-    toast(data.settings.theme === 'light'
-      ? 'Светлая тема включена'
-      : 'Тёмная тема включена'
+    toast(
+      data.settings.theme === 'light'
+        ? 'Светлая тема включена'
+        : 'Тёмная тема включена'
     );
   }
 
@@ -1675,18 +1571,13 @@
     if (!modal) return;
 
     modal.classList.add('active');
-
-    const backdrop = $('#modal-backdrop');
-    if (backdrop) backdrop.classList.add('active');
-
+    $('#modal-backdrop')?.classList.add('active');
     document.body.style.overflow = 'hidden';
   }
 
   function closeModal() {
     $$('.modal').forEach(modal => modal.classList.remove('active'));
-
     $('#modal-backdrop')?.classList.remove('active');
-
     document.body.style.overflow = '';
   }
 
@@ -1718,7 +1609,6 @@
     link.remove();
 
     URL.revokeObjectURL(url);
-
     toast('Резервная копия создана');
   }
 
@@ -1741,7 +1631,6 @@
         }
 
         data = normalizeData(imported);
-
         saveData();
         renderAll();
 
@@ -1761,11 +1650,12 @@
     }
 
     localStorage.removeItem(STORAGE_KEY);
-
     data = normalizeData(DEFAULT_DATA);
 
     saveData();
     renderAll();
+
+    if (!data.profile.name) showRegistration();
 
     toast('Данные очищены');
   }
@@ -1809,6 +1699,10 @@
         selectedDate = dateButton.dataset.date;
         renderWeekStrip();
         renderSchedule();
+
+        const dateSelector = $('#date-selector');
+        if (dateSelector) dateSelector.value = selectedDate;
+
         return;
       }
 
@@ -1828,7 +1722,6 @@
       }
 
       const actionButton = event.target.closest('[data-action]');
-
       if (!actionButton) return;
 
       const action = actionButton.dataset.action;
@@ -1881,9 +1774,11 @@
           addScheduleLesson();
           break;
 
-        case 'remove-schedule-lesson':
-          actionButton.closest('.schedule-editor-row')?.remove();
+        case 'remove-schedule-lesson': {
+          const row = actionButton.closest('.schedule-editor-row');
+          row?.remove();
           break;
+        }
 
         case 'save-schedule':
           saveSchedule();
@@ -1998,8 +1893,7 @@
       }
     });
 
-    $('#add-subject-button')?.addEventListener('click', addCustomSubject);
-
+    // Добавление предмета обрабатывается только делегированным обработчиком.
     $('#new-subject-name')?.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -2008,15 +1902,11 @@
     });
 
     $('#backup-export-button')?.addEventListener('click', exportBackup);
-
     $('#clear-data-button')?.addEventListener('click', clearAllData);
-
     $('#menu-button')?.addEventListener('click', openDrawer);
-
     $('#drawer-close')?.addEventListener('click', closeDrawer);
 
     $('#grade-add-button')?.addEventListener('click', () => openGradeModal());
-
     $('#homework-add-button')?.addEventListener('click', () => openHomeworkModal());
 
     $$('.homework-filter, [data-homework-filter]').forEach(button => {
@@ -2053,9 +1943,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (currentPage === 'statistics') {
-        renderStatistics();
-      }
+      if (currentPage === 'statistics') renderStatistics();
     });
 
     document.addEventListener('keydown', event => {
@@ -2071,9 +1959,6 @@
      ======================================================= */
 
   function init() {
-    applyTheme();
-    applyAnimationSettings();
-
     bindEvents();
 
     const registrationForm = $('#registration-form');
@@ -2087,13 +1972,9 @@
     renderAll();
 
     const dateSelector = $('#date-selector');
-
-    if (dateSelector) {
-      dateSelector.value = selectedDate;
-    }
+    if (dateSelector) dateSelector.value = selectedDate;
 
     const quarterSelector = $('#quarter-selector');
-
     if (quarterSelector) {
       quarterSelector.value = String(
         data.settings.quarter || getQuarter()
@@ -2104,14 +1985,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();
   }
-/* Полностью отключаем стартовый экран */
-#loader,
-#initial-loader {
-  display: none !important;
-}
-})();
 
+})();
